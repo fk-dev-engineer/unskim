@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 · Installation update
+
+- Added checksummed terminal installers for macOS, Linux, and native Windows PowerShell.
+- Added an offline installation checker and a first-run walkthrough for Codex.
+- Expanded CI to run installation checks and the existing suite on all three systems.
+
 ## 2.0.0 · Release candidate
 
 Unskim succeeds YouTube Tutor. This release changes the invocation name and some defaults.

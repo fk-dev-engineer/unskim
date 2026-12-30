@@ -13,24 +13,39 @@ Video explanations can hide where their evidence came from. Unskim labels what t
 
 ## Quick start
 
-Download or extract the release and open the folder containing `SKILL.md` in a terminal. To install the skill in your personal Codex skill directory on a POSIX shell:
+An agent skill is a small folder of instructions and tools that Codex can load when you select it. Unskim installs to your personal Codex skills folder. You can start with captions alone. No API key, Python package, or video account is required.
+
+### 1. Install from a terminal or ask Codex
+
+**macOS and Linux** · Run in Terminal. Requires the standard `curl`, `unzip`, and SHA-256 utilities.
 
 ```sh
-skill_dir="$HOME/.agents/skills/unskim"
-mkdir -p "$HOME/.agents/skills" &&
-  mkdir "$skill_dir" &&
-  cp -R SKILL.md agents scripts references VERSION LICENSE requirements*.txt "$skill_dir/"
+( set -eu; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; curl -fsSL --proto '=https' --proto-redir '=https' https://github.com/fk-dev-engineer/unskim/releases/download/v2.0.1/install.sh -o "$tmp/install.sh"; /bin/sh "$tmp/install.sh" )
 ```
 
-The command refuses to overwrite an existing installation. See the [installation guide](docs/install.md) for updates, project-scoped installation, troubleshooting and local dependencies.
+**Windows** · Run in Windows PowerShell 5.1 or PowerShell 7. This is a native install.
 
-1. Start a fresh session in a compatible host. In Codex, explicitly select `$unskim` if both Unskim and YouTube Tutor are installed. The skill works with supplied evidence alone.
-2. In Codex, try this example with fictional data. No video account, Python packages, or keys are needed.
+```powershell
+& { $ErrorActionPreference = 'Stop'; $tmp = Join-Path ([IO.Path]::GetTempPath()) ("unskim-" + [guid]::NewGuid()); $null = New-Item -ItemType Directory -Path $tmp; try { $script = Join-Path $tmp 'install.ps1'; Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/fk-dev-engineer/unskim/releases/download/v2.0.1/install.ps1' -OutFile $script; & $script } finally { Remove-Item -LiteralPath $tmp -Recurse -Force } }
+```
 
-   > Use $unskim. I only have the captions. At 00:08 the presenter says “time fell from 12 seconds to 9 seconds, a 50% drop.” Is that right? Explain it simply.
+Both commands download the installer for a fixed release. The installer checks the archive SHA-256 before copying the skill, uses your user directory, and refuses to overwrite an existing install. You can [read the installer or install manually](docs/install.md) if you prefer to inspect it first or your device blocks scripts.
 
-   A grounded answer computes `(12 − 9) / 12 = 25%`. It can check the arithmetic while leaving the original measurements and any on-screen demonstration unverified.
-3. For real media, provide a link or an authorized file, your goal, and any practical constraints. The host can use tools it already has. For local extraction, run `python3 scripts/watch.py doctor` and follow the [demo](examples/README.md).
+**Copy into Codex instead**
+
+> Install Unskim from the public repository https://github.com/fk-dev-engineer/unskim using the v2.0.1 release. Read its Quick start, use the installer for my operating system, and respect any sandbox permission requests. Verify that `unskim/SKILL.md` is in my personal Codex skills directory with `name: unskim`. Run the installation checker if Python is already available. Leave any existing skill untouched and tell me how to start a fresh session and select `$unskim`.
+
+### 2. Open a fresh Codex session and try it
+
+Choose **Unskim** in the skills list or type `$unskim`. In Codex CLI, `/skills` lists the installed skills. Restart the host if its list has not refreshed.
+
+> Use $unskim. I only have the captions. At 00:08 the presenter says “time fell from 12 seconds to 9 seconds, a 50% drop.” Is that right? Explain it simply.
+
+The drop is **25%**. The captions supply the numbers for checking the arithmetic. The original measurements and visuals remain unverified.
+
+### 3. Check the installation or add local video tools
+
+With Python 3.9+ installed, run `python3 ~/.agents/skills/unskim/scripts/check_install.py` on macOS or Linux, or `py -3 "$HOME/.agents/skills/unskim/scripts/check_install.py"` on Windows. The checker tests skill files and reports optional tools available to that Python environment. FFmpeg and FFprobe enable local frame extraction. A local speech model and optional Python packages enable transcription. [Installation details and host limits](docs/install.md)
 
 ## What each input can support
 
@@ -64,7 +79,7 @@ flowchart LR
 
 ## Review the release
 
-The [GitHub Actions workflow](.github/workflows/tests.yml) is configured to run the automated suite on Ubuntu with Python 3.9 and 3.12 on pushes and pull requests. It installs FFmpeg and ffprobe so the local media tests run in both jobs. The suite uses synthetic fixtures and needs no transcription model or API keys. The CI checkpoint recorded 31 tests passing locally on both Python versions. GitHub-hosted execution requires a workflow run on GitHub.
+The [GitHub Actions workflow](.github/workflows/tests.yml) checks the native installer, skill paths and automated suite on Ubuntu, macOS and Windows. The automated suite uses synthetic fixtures and needs no transcription model or API key. See [latest runs](https://github.com/fk-dev-engineer/unskim/actions/workflows/tests.yml) for hosted status.
 
 Run these from the extracted project root with Python 3.9 or newer.
 

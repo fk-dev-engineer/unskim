@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unskim 2.0.0 • Classify links offline or prepare evidence for a video assistant."""
+"""Unskim 2.0.1 • Classify links offline or prepare evidence for a video assistant."""
 
 import argparse
 import importlib.util

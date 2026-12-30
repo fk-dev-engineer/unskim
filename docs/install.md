@@ -10,9 +10,24 @@
 | Extract frames from trusted local video | Python plus [FFmpeg and FFprobe](https://ffmpeg.org/download.html) on PATH |
 | Transcribe locally | The local video tools, optional Python packages and a local model directory |
 
-Use a supported Python release for new installations. Python 3.12 is a good starting point for optional packages. The commands below use a POSIX shell. The Python utilities can also be called with an equivalent interpreter and paths on other systems. Check [actual platform coverage](testing.md) before relying on portability.
+Use a supported Python release for new installations. Python 3.12 is a good starting point for optional packages. The Python examples below use a POSIX shell unless labeled Windows. On Windows use PowerShell and substitute `py -3` for `python3`, or use `python` if that is how Python is installed. Check [actual platform coverage](testing.md) before relying on portability.
 
 ## Install the skill
+
+Use the [one-command installers or Codex prompt](../README.md#quick-start) for personal installation. These are the expected paths.
+
+| System | Personal Codex skill path |
+| --- | --- |
+| macOS or Linux | `$HOME/.agents/skills/unskim` |
+| Windows | `%USERPROFILE%\.agents\skills\unskim` (PowerShell uses `$HOME`) |
+
+A compatible host must be able to discover a local skill in that location. The installers create the skill folder only. They use no administrator permission and do not install Python, FFmpeg, models, or other software. Browser-only chat sessions may lack local skill discovery. WSL has its own Linux home directory. The Windows installer runs natively and requires no WSL.
+
+### Review or install manually
+
+On the [release page](https://github.com/fk-dev-engineer/unskim/releases/tag/v2.0.1), you can review the installers and download the ZIP and its checksum. The checksum helps detect a changed or incomplete download. Use the official GitHub repository as the trusted source. A checksum from the same source is not a publisher signature. If your organization blocks script execution, leave the policy in place and use the manual file copy below.
+
+Verify the ZIP with `shasum -a 256 -c Unskim-2.0.1.zip.sha256` on macOS (or `sha256sum -c Unskim-2.0.1.zip.sha256` on Linux). On Windows run `Get-FileHash .\Unskim-2.0.1.zip -Algorithm SHA256` and compare the hash with the value in the downloaded checksum file.
 
 Extract the release and open a terminal in the folder containing `SKILL.md`. For a personal Codex installation, run the following once. The final `mkdir` deliberately stops the copy if the destination exists. These commands copy the runtime files only. Keep the release folder for tests and examples.
 
@@ -23,9 +38,28 @@ mkdir -p "$HOME/.agents/skills" &&
   cp -R SKILL.md agents scripts references VERSION LICENSE requirements*.txt "$skill_dir/"
 ```
 
+On Windows, extract the verified ZIP. In the extracted folder containing `SKILL.md`, run the following in PowerShell, or copy the same files using File Explorer.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $skill = Join-Path $HOME '.agents/skills/unskim'
+    if (Get-Item -Force -LiteralPath $skill -ErrorAction SilentlyContinue) { throw 'Unskim is already installed.' }
+    $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $skill)
+    $null = New-Item -ItemType Directory -Path $skill
+    Copy-Item -Recurse -Path SKILL.md,agents,scripts,references,VERSION,LICENSE,requirements.txt,requirements-transcription.txt -Destination $skill
+}
+```
+
 For a project-scoped installation, create `.agents/skills/unskim` under the desired project and place the same files inside it. A file manager works too. Check that `unskim/SKILL.md` sits directly under the new folder. Install one copy per scope to avoid duplicate matches. See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
 
 Start a new session. In Codex CLI, use the skill picker or type `$unskim`. If it is missing, restart the client. Ask the captions question in the [quick start](../README.md). The expected correction is 25%, with an explicit limit on what the captions prove.
+
+## Check the installed skill
+
+Run `python3 ~/.agents/skills/unskim/scripts/check_install.py` on macOS or Linux, or `py -3 "$HOME/.agents/skills/unskim/scripts/check_install.py"` on Windows. A healthy copy reports `skill_ready: true`. An invalid skill returns a nonzero exit with missing files or inconsistent metadata. Optional tools can be absent. Use `--model <folder>` to check for local Whisper model files.
+
+The checker reports executable and Python module discovery and checks file presence. It does not start Codex, decode a video, run a speech model, or test platform access. If you do not have Python, confirm the installer succeeded and try the captions example in a fresh Codex session.
 
 ## Check the Python utilities
 
@@ -59,6 +93,8 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip check
 .venv/bin/python scripts/watch.py doctor
 ```
+
+On Windows, create the environment with `py -3 -m venv .venv` and use `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`. The speech stack depends on compatible packages and a local model for your system.
 
 Tell the host which interpreter to use. Supply an existing compatible [Faster Whisper](https://github.com/SYSTRAN/faster-whisper) model folder including `model.bin` and `tokenizer.json`. V2 uses a directory path in place of a model nickname. When offline operation matters, also check the agent host's data handling before letting it inspect the outputs.
 

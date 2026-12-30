@@ -3,7 +3,7 @@ name: unskim
 description: Explain, check, compare, teach or apply ideas from videos, including bare Instagram Reel or video post links, YouTube videos and Shorts, TikTok, direct clips, recordings and supplied video captions. Use for evidence-based video questions and personalized next steps. Skip unrelated links, video production or editing, and requests solely to download or reformat files.
 license: MIT
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 # Unskim
 
