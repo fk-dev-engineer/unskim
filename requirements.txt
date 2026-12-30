@@ -1,0 +1,2 @@
+# Optional local transcription only. Core use needs no Python packages.
+-r requirements-transcription.txt

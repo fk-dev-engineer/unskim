@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unskim"
+  short_description: "Explain, verify and apply ideas from video"
+  default_prompt: "Use $unskim to explain this video, check the key claim and tell me what I can apply."
