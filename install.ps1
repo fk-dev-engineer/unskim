@@ -30,7 +30,14 @@ try {
         Invoke-WebRequest -UseBasicParsing -Uri "$release/$asset.sha256" -OutFile $localChecksum
     }
     $expected = ((Get-Content -LiteralPath $localChecksum -TotalCount 1) -split '\s+')[0]
-    $actual = (Get-FileHash -LiteralPath $localZip -Algorithm SHA256).Hash
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($localZip)
+    try {
+        $actual = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '')
+    } finally {
+        $stream.Dispose()
+        $sha.Dispose()
+    }
     if ($expected -notmatch '^[a-fA-F0-9]{64}$' -or $expected -ine $actual) {
         throw 'ZIP checksum does not match.'
     }
