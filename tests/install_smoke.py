@@ -44,7 +44,9 @@ def main():
 
         checksum.write_text("0" * 64 + "\n", encoding="ascii")
         result = run(*command, env=env)
-        assert result.returncode and "checksum does not match" in (result.stdout + result.stderr)
+        assert result.returncode and "checksum does not match" in (result.stdout + result.stderr), (
+            result.stdout + result.stderr
+        )
         assert not install.exists(), "Checksum failure wrote into the test installation"
 
         checksum.write_text(digest + "  release.zip\n", encoding="ascii")
@@ -55,7 +57,9 @@ def main():
         marker = install / "keep-user-file.txt"
         marker.write_text("preserve", encoding="utf-8")
         result = run(*command, env=env)
-        assert result.returncode and "already exists" in (result.stdout + result.stderr)
+        assert result.returncode and "already exists" in (result.stdout + result.stderr), (
+            result.stdout + result.stderr
+        )
         assert marker.read_text(encoding="utf-8") == "preserve"
         (install / "references" / "teaching.md").unlink()
         result = run(sys.executable, "-B", checker)
