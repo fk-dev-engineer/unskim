@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -25,11 +26,24 @@ def require_ok(result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--windows-shell", default="powershell.exe")
+    parser.add_argument("--public", action="store_true", help="Run the README command against the published release")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="unskim smoke ") as tmp:
         scratch = Path(tmp)
         env = dict(os.environ, UNSKIM_INSTALL_HOME=str(scratch / "clean user home"))
         install = Path(env["UNSKIM_INSTALL_HOME"]) / ".agents" / "skills" / "unskim"
+        if args.public:
+            windows = os.name == "nt"
+            language = "powershell" if windows else "sh"
+            readme = (ROOT / "README.md").read_text(encoding="utf-8")
+            command = re.search(rf"```{language}\n(.*?)\n```", readme, re.DOTALL)[1]
+            native = (args.windows_shell, "-NoProfile", "-NonInteractive", "-Command") if windows else ("sh", "-c")
+            require_ok(run(*native, command, env=env))
+            report = json.loads(require_ok(run(sys.executable, "-B", install / "scripts" / "check_install.py")))
+            assert report["skill_ready"] and report["version"] == (ROOT / "VERSION").read_text().strip()
+            print("Published README command installed a healthy skill in a fresh user path.")
+            return
+
         archive = scratch / "release.zip"
         checksum = scratch / "release.sha256"
         require_ok(run("git", "archive", "--format=zip", "--prefix=unskim/", "-o", archive,
