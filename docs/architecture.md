@@ -1,6 +1,14 @@
 # How Unskim turns video into an answer
 
-Unskim has two layers. A **host agent** follows [SKILL.md](../SKILL.md), chooses tools, interprets evidence and explains the result. Two **Python utilities** perform mechanical work such as parsing a link, extracting JPEGs and finding overlapping captions. Calling the utilities alone produces no personalized lesson.
+Unskim has two layers. A **host agent** follows [SKILL.md](../SKILL.md), chooses tools, interprets evidence and explains the result. The **Python pipeline** acquires authorized inputs, extracts JPEGs and indexes timed captions for reuse. Calling the utilities alone produces no personalized lesson.
+
+## Acquisition in the working tree
+
+`watch.py acquire` dispatches to [platform and input adapters](../references/retrieval.md#acquisition-adapters). It sends authorized local and direct media through the existing decoder. The host can hand off authorized timed captions, rendered frames or media using a receipt. The pipeline stages inputs privately, publishes an evidence manifest and indexes samples for `window.py`. See [validation and limits](acquisition-validation.md).
+
+## Retrieval decisions in the working tree
+
+The host selects and operates authorized tools. The offline `watch.py plan` command accepts fixed labels for availability, identity, observed channels, attempts and barriers. It returns a next action and the maximum supported answer scope. The agent still has to inspect the actual material and assess sufficiency. The planner cannot attest that a frame was read or enforce what a language model says. See the [decision sequence](../references/retrieval.md) and [live checks](retrieval-qa.md).
 
 ## Trace a single question
 
@@ -26,7 +34,7 @@ flowchart TD
     R --> N[Native access to file or public player]
     R --> L[Local watch.py with FFprobe and FFmpeg]
     N -->|Observed media or captions| I
-    N -->|Blocked| B[Report limit and request smallest useful excerpt]
+    N -->|Blocked| B[Report limit and use existing context]
     L --> M[Manifest, frame index, images and optional speech]
     M --> W[Optional window.py time filter]
     W --> I
@@ -44,7 +52,7 @@ The short entry point loads the [retrieval guide](../references/retrieval.md), [
 
 `watch.py route` checks the scheme, host and platform-specific identifier and constructs a canonical URL without contacting the platform. A copied link's tracking query can disappear during canonicalization. Preserve a user-requested timestamp separately. `classified_only` says nothing about whether the asset is public, still available or playable.
 
-For a Reel, a host with permitted public access should attempt the content. A creator description may support a statement about what the creator claims. If the visual demonstration is unavailable, identify the missing evidence and request an authorized excerpt. A generic downloader would add platform-specific maintenance, network exposure and unresolved permissions without solving the underlying question of what was actually inspected.
+For a Reel, a host with permitted public access should attempt the content. A creator description may support a statement about what the creator claims. If audio fails, continue with available frames, captions and transcripts. If the demonstration is unavailable, explain only what accessible evidence supports. A generic downloader would add platform-specific maintenance, network exposure and unresolved permissions without solving the underlying question of what was actually inspected.
 
 ### Budget the frames
 

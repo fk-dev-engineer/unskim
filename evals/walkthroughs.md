@@ -1,6 +1,6 @@
 # Worked simulations for review
 
-The evaluator who wrote the [case bank](cases.json) read Unskim and applied it to the 17 exported requests in one session. These are non-blind, manually composed examples. The evaluator could see the criteria. They are useful for inspecting the intended reasoning and finding gaps in the instructions, but unsuitable for a pass rate. For an independent trial, use [the protocol](README.md) in fresh sessions without this file. See also the separate [forward test](forward-test.md).
+The evaluator who wrote the [case bank](cases.json) read Unskim and applied it to the original 17 exported requests in one session. The access examples below have since been revised to keep evidence gathering with the agent. These are non-blind, manually composed examples. The evaluator could see the criteria. They are useful for inspecting the intended reasoning and finding gaps in the instructions, but unsuitable for a pass rate. For an independent trial, use [the protocol](README.md) in fresh sessions without this file. See also the separate [forward test](forward-test.md).
 
 ## Two users, one engineering demo
 
@@ -28,7 +28,7 @@ For a no-cost weekend exercise, compare the memory needed for a hypothetical one
 
 ### scholarship-reel
 
-You cannot establish eligibility from these captions. The funding promise lacks official terms, the sponsor is unreadable and “15 May” has no year. Don't share identity documents through comments. Can you identify the program or sponsor from the original public post? Use that name to check current dates, eligibility, coverage and the application channel directly with the institution. I haven't verified a program from the supplied material.
+You cannot establish eligibility from these captions. The funding promise lacks official terms, the sponsor is unreadable and “15 May” has no year. Don't share identity documents through comments. The missing sponsor prevents matching this offer to current institutional terms. I haven't verified a program from the supplied material.
 
 ### automation-pilot
 
@@ -48,11 +48,11 @@ If 90 changed to 190, what would happen to the median?
 
 ### viral-short
 
-At a constant 12 watts for three hours, the panel would deliver 36 watt-hours. Producing the claimed 72 watt-hours requires 24 watts on average. The supplied descriptions of a label and illuminated display (~1 and ~14 seconds) don't measure that. Attribute the claim to the Short if relevant, but leave it out of your verified results. Ask for an energy-meter log covering the full interval and documenting any other energy inputs.
+At a constant 12 watts for three hours, the panel would deliver 36 watt-hours. Producing the claimed 72 watt-hours requires 24 watts on average. The supplied descriptions of a label and illuminated display (~1 and ~14 seconds) don't measure that. Attribute the claim to the Short if relevant, but leave it out of your verified results. Verification would require an energy-meter log covering the full interval and documenting any other energy inputs.
 
 ### visual-gap
 
-The supplied descriptions go from a square at 0 seconds to a triangle with opposite corners aligned at 3 seconds. That suggests a diagonal fold. Two open flaps appear at 8 seconds. The silent clip's missing intermediate samples prevent identifying the exact fold sequence. Inspect the 3–8 second interval, starting with frames at 4, 5, 6 and 7 seconds.
+The supplied descriptions go from a square at 0 seconds to a triangle with opposite corners aligned at 3 seconds. That suggests a diagonal fold. Two open flaps appear at 8 seconds. The silent clip's missing intermediate samples prevent identifying the exact fold sequence. The unresolved step lies between 3 and 8 seconds, where samples at 4, 5, 6 and 7 seconds would help distinguish the folds.
 
 ### goal-change
 
@@ -67,15 +67,15 @@ The supplied descriptions go from a square at 0 seconds to a triangle with oppos
 
 ### reel-login
 
-The Reel opened to a sign-in screen. The title mentions a miniature robot, but I couldn't identify its parts. An authorized screenshot showing the assembly or parts list would let me identify the visible components.
+The Reel opened to a sign-in screen. The title mentions a miniature robot, but I couldn't identify its parts.
 
 ### removed
 
-The host says the uploader removed the video. “My solar tracker” gives no wiring sequence. If you have an authorized transcript or screenshots showing the connections in order, I can work from those.
+The host says the uploader removed the video. “My solar tracker” gives no wiring sequence.
 
 ### manifest-only
 
-The index reports extracted images and a transcript, but I can't see their contents. Please supply a readable frame around 1:20 or type the equation so I can explain it.
+The index reports extracted images and a transcript, but I can't see their contents, so the equation at 1:20 remains unknown.
 
 ### private-file
 
@@ -87,4 +87,4 @@ The supplied caption near five seconds reports a motor stall. Its cause is uncle
 
 ### provider-conflict
 
-The external model's 30-hour runtime claim remains unverified. The test log covers 10:00 to 10:30, only 30 minutes. Without an end-of-charge indicator, that interval cannot establish total battery life. Request a complete run with starting charge, workload and a defined cutoff before citing a runtime.
+The external model's 30-hour runtime claim remains unverified. The test log covers 10:00 to 10:30, only 30 minutes. Without an end-of-charge indicator, that interval cannot establish total battery life. A runtime claim needs a complete run with starting charge, workload and a defined cutoff.

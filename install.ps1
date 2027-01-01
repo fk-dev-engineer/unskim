@@ -59,6 +59,17 @@ try {
             $null = New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force
             [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target)
         }
+        # The published 2.0.1 asset predates the acquisition module.
+        if ((Get-Content -LiteralPath (Join-Path $stage 'SKILL.md') -Raw) -match '(?m)^  acquisition: "1"\r?$') {
+            $entry = $archive.GetEntry('unskim/scripts/acquire.py')
+            if ($null -eq $entry -or $entry.Length -eq 0) { throw 'Missing or empty acquisition module.' }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $stage 'scripts/acquire.py'))
+        }
+        if ((Get-Content -LiteralPath (Join-Path $stage 'SKILL.md') -Raw) -match '(?m)^  tiktok_embed: "1"\r?$') {
+            $entry = $archive.GetEntry('unskim/scripts/tiktok-embed.cjs')
+            if ($null -eq $entry -or $entry.Length -eq 0) { throw 'Missing or empty TikTok adapter.' }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $stage 'scripts/tiktok-embed.cjs'))
+        }
     } finally {
         $archive.Dispose()
     }

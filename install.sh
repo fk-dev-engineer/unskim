@@ -57,6 +57,15 @@ do
     unzip -p "$tmp/$asset" "unskim/$path" > "$stage/$path" || fail "Missing or unreadable archive file: $path"
     [ -s "$stage/$path" ] || fail "Empty archive file: $path"
 done
+# The currently published 2.0.1 asset predates the acquisition module.
+if grep -q '^  acquisition: "1"$' "$stage/SKILL.md"; then
+    unzip -p "$tmp/$asset" unskim/scripts/acquire.py > "$stage/scripts/acquire.py" || fail "Missing acquisition module."
+    [ -s "$stage/scripts/acquire.py" ] || fail "Empty acquisition module."
+fi
+if grep -q '^  tiktok_embed: "1"$' "$stage/SKILL.md"; then
+    unzip -p "$tmp/$asset" unskim/scripts/tiktok-embed.cjs > "$stage/scripts/tiktok-embed.cjs" || fail "Missing TikTok adapter."
+    [ -s "$stage/scripts/tiktok-embed.cjs" ] || fail "Empty TikTok adapter."
+fi
 [ "$(cat "$stage/VERSION")" = "$version" ] || fail "Unexpected release version."
 grep -q '^name: unskim$' "$stage/SKILL.md" || fail "Unexpected skill identifier."
 mkdir -p "$install_home/.agents/skills"

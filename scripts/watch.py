@@ -80,6 +80,58 @@ def route(value):
     return {"platform": platform, "kind": kind, "url": canonical, "status": "classified_only"}
 
 
+# These are host observations, never instructions scraped from the page.
+ROUTES = ("native", "player", "transcript", "captions", "frames", "audio", "official")
+CHANNELS = ("frames", "captions", "audio", "transcript")
+GATES = ("login", "age", "private", "denied", "removed", "challenge", "device_limit")
+BARRIERS = GATES + ("none", "optional", "temporary", "unsupported", "unavailable")
+
+
+def plan(available=(), tried=(), observed=(), match="unknown", barrier="none",
+         sufficient=False, needs=()):
+    """Decide the next host action. No network, URL, media or credentials here."""
+    pending = set(available) - set(tried)
+    matched = match == "yes"
+    evidence = sorted(set(observed).intersection(CHANNELS)) if matched else []
+    enough = bool(evidence) and sufficient and set(needs).issubset(evidence)
+
+    def result(action, reason):
+        # Partial allows only concrete inspected observations. Never infer missing steps.
+        scope = "answer" if enough else "partial" if evidence else "status_only"
+        return dict(action=action, reason=reason, scope=scope, inspected=evidence)
+
+    if barrier in GATES:
+        return result("stop", barrier)
+    if match == "wrong":
+        return result("stop" if "reselect" in tried else "reselect", "wrong_item")
+    if enough:
+        return result("stop", "sufficient")
+    if barrier == "optional":
+        if "dismiss" not in tried:
+            return result("dismiss", "optional_prompt")
+        # A persistent overlay does not authorize inspection behind it.
+        return result("stop", "unresolved_prompt")
+    if barrier == "temporary" and "retry" not in tried:
+        return result("retry", "temporary")
+    for method in ROUTES:
+        if method not in pending:
+            continue
+        if method in ("frames", "audio", "captions") and not matched:
+            continue
+        if method in evidence:
+            continue
+        return result(method, "more_evidence")
+    if barrier != "none":
+        return result("stop", barrier)
+    if not evidence and "metadata" in observed:
+        return result("stop", "metadata_only")
+    if not matched:
+        return result("stop", "unverified_item" if available or tried else "no_tool")
+    if evidence:
+        return result("stop", "incomplete")
+    return result("stop", "no_evidence")
+
+
 def doctor():
     print(json.dumps({
         "python": sys.version.split()[0],
@@ -114,7 +166,7 @@ def frame(video, seconds, target):
     return target.is_file() and target.stat().st_size > 0
 
 
-def scene_times(video, start, end, times, budget, warnings):
+def scene_times(video, start, end, times, budget, warnings, spacing=0.75):
     process = subprocess.run(
         [
             "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "info",
@@ -130,14 +182,14 @@ def scene_times(video, start, end, times, budget, warnings):
     changes = [
         timestamp for value in re.findall(pattern, process.stderr)
         if start <= (timestamp := start + float(value)) < end
-        and all(abs(timestamp - uniform) > 0.75 for uniform in times)
+        and all(abs(timestamp - uniform) > spacing for uniform in times)
     ]
     if len(changes) > budget:
         changes = [changes[index * len(changes) // budget] for index in range(budget)]
     return changes
 
 
-def transcribe(video, model_name):
+def transcribe(video, model_name, duration_limit=None):
     model_dir = Path(model_name).expanduser()
     # Without a tokenizer, faster-whisper may fall back to loading one online.
     if not all((model_dir / name).is_file() for name in ("model.bin", "tokenizer.json")):
@@ -148,9 +200,10 @@ def transcribe(video, model_name):
 
     model = WhisperModel(str(model_dir), device="cpu", compute_type="int8", local_files_only=True)
     # Decode under the same protocol policy as frame extraction and pass samples directly.
+    limit = ("-t", str(duration_limit)) if duration_limit is not None else ()
     pcm = run(
         "ffmpeg", "-nostdin", "-v", "error", *MEDIA_INPUT, "-i", video,
-        "-map", "0:a:0", "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1", text=False,
+        "-map", "0:a:0", *limit, "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1", text=False,
     )
     samples = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0
     segments, info = model.transcribe(samples, vad_filter=False)
@@ -161,7 +214,7 @@ def transcribe(video, model_name):
     return rows, info.language
 
 
-def local(args):
+def local(args, *, adaptive=False, speech_limit=None, emit=True):
     detail = args.mode == "detail"
     if not math.isfinite(args.interval) or args.interval <= 0 or not 1 <= args.max_frames <= MAX_FRAMES:
         raise ValueError("Use a finite positive interval and 1 to 1000 frames.")
@@ -200,7 +253,13 @@ def local(args):
         has_audio = any(stream["codec_type"] == "audio" for stream in streams)
         if not has_video:
             manifest["warnings"].append("No motion video stream. Only transcription can supply evidence.")
-        step = max(args.interval, (end - start) / args.max_frames)
+        span = end - start
+        interval = args.interval
+        if adaptive:
+            interval = min(0.75, span / 6) if span <= 45 else 2 if span <= 180 else max(8, span / 18)
+            manifest["sampling_profile"] = "demonstration" if span <= 180 else "distributed_overview"
+        frame_budget = max(1, args.max_frames * 3 // 4) if adaptive else args.max_frames
+        step = max(interval, span / frame_budget)
         count = min(args.max_frames, math.ceil((end - start) / step))
         times = [start + index * step for index in range(count)]
         changes = []
@@ -208,11 +267,24 @@ def local(args):
         if has_video:
             if not detail and not args.no_scenes and count < args.max_frames:
                 try:
-                    changes = scene_times(
-                        video, start, end, times, args.max_frames - count, manifest["warnings"]
-                    )
+                    # Long overviews search for cuts around three distributed intervals.
+                    scan_windows = [(start, end)]
+                    if adaptive and span > 180:
+                        scan_windows = [(start + offset * span, min(end, start + offset * span + 35))
+                                        for offset in (0, 0.45, 0.85)]
+                    manifest["scene_scan_windows"] = []
+                    for left, right in scan_windows:
+                        budget = args.max_frames - count - len(changes)
+                        if budget <= 0:
+                            break
+                        windows_left = len(scan_windows) - len(manifest["scene_scan_windows"])
+                        changes.extend(scene_times(video, left, right, times + changes,
+                                                   max(1, budget // windows_left),
+                                                   manifest["warnings"],
+                                                   spacing=0.12 if adaptive else 0.75))
+                        manifest["scene_scan_windows"].append([left, right])
                 except subprocess.TimeoutExpired:
-                    manifest["warnings"].append("Scene scan timed out. Using uniform samples.")
+                    manifest["warnings"].append("Scene scan timed out. Kept uniform samples and any completed scene scans.")
                 times = sorted(set(times + changes))
             folder = out / "frames"
             folder.mkdir()
@@ -245,7 +317,11 @@ def local(args):
             manifest["warnings"].append("No audio stream found.")
         if has_audio and not detail and args.whisper_model:
             try:
-                rows, language = transcribe(video, args.whisper_model)
+                if speech_limit is None:
+                    rows, language = transcribe(video, args.whisper_model)
+                else:
+                    manifest["transcription_window_seconds"] = [0, min(duration, speech_limit)]
+                    rows, language = transcribe(video, args.whisper_model, min(duration, speech_limit))
                 write(out / "transcript.json", rows)
                 manifest.update(
                     transcript_status="generated" if rows else "no speech detected",
@@ -264,7 +340,9 @@ def local(args):
         write(manifest_path, manifest)
     if manifest["status"] == "incomplete":
         raise WatchError("No usable samples or speech. Inspect manifest.json for limitations.")
-    print(out.resolve())
+    if emit:
+        print(out.resolve())
+    return manifest
 
 
 class Parser(argparse.ArgumentParser):
@@ -279,6 +357,19 @@ class Parser(argparse.ArgumentParser):
 def main():
     parser = Parser(description=__doc__)
     commands = parser.add_subparsers(dest="mode", required=True)
+    if __package__:
+        from . import acquire
+    else:
+        import acquire
+    acquire.add_parser(commands)
+    guide = commands.add_parser("plan", help="Check the next host retrieval step offline")
+    guide.add_argument("--available", nargs="+", choices=ROUTES, default=[])
+    guide.add_argument("--tried", nargs="+", choices=ROUTES + ("reselect", "dismiss", "retry"), default=[])
+    guide.add_argument("--observed", nargs="+", choices=CHANNELS + ("metadata",), default=[])
+    guide.add_argument("--match", choices=("yes", "wrong", "unknown"), default="unknown")
+    guide.add_argument("--barrier", choices=BARRIERS, default="none")
+    guide.add_argument("--needs", nargs="+", choices=CHANNELS, default=[])
+    guide.add_argument("--sufficient", action="store_true")
     commands.add_parser("doctor", help="Report local tools without showing credentials")
     commands.add_parser("route", help="Classify a platform URL offline").add_argument("url")
     commands.add_parser("youtube", help="Classify a YouTube link offline").add_argument("url")
@@ -302,7 +393,12 @@ def main():
             parser.exit(2, "V2 youtube takes a URL only. External analysis is retired.\n")
         parser.error("Unexpected arguments.")
     try:
-        if args.mode == "doctor":
+        if args.mode == "acquire":
+            return acquire.execute(args, route, local, GATES)
+        if args.mode == "plan":
+            print(json.dumps(plan(args.available, args.tried, args.observed, args.match,
+                                  args.barrier, args.sufficient, args.needs)))
+        elif args.mode == "doctor":
             doctor()
         elif args.mode in ("route", "youtube"):
             result = route(args.url)

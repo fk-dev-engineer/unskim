@@ -163,6 +163,16 @@ class LocalTests(TemporaryOutput):
             self.assertGreater(rgb[dominant], 200)
             self.assertLess(sum(rgb) - rgb[dominant], 50)
 
+    def test_acquire_samples_a_real_scene_cut(self):
+        result = cli("acquire", self.media, "--out", self.out, "--max-frames", 5)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        manifest = read(self.out)
+        self.assertEqual(manifest["sampling_profile"], "demonstration")
+        self.assertEqual(manifest["scene_extra_count"], 1)
+        times = [row["seconds"] for row in read(self.out, "frames.json")]
+        self.assertIn(1.0, times)
+        self.assertLessEqual(len(times), 5)
+
     def test_frame_cap_includes_scene_changes(self):
         result = cli("local", self.media, "--out", self.out, "--max-frames", 1)
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -6,6 +6,7 @@
 | --- | --- |
 | Explain supplied text | A compatible agent that can read the skill |
 | Interpret screenshots or watch an attachment | A host that can inspect the relevant image, audio or video formats |
+| Inspect a public video link | A permitted native media integration, interactive player or matched transcript. A text reader alone often falls short. |
 | Classify links and run diagnostics | Python 3.9+ with its standard library |
 | Extract frames from trusted local video | Python plus [FFmpeg and FFprobe](https://ffmpeg.org/download.html) on PATH |
 | Transcribe locally | The local video tools, optional Python packages and a local model directory |
@@ -130,4 +131,4 @@ The `doctor`, `local` and `detail` commands carry over. The legacy `youtube` com
 | Speech missing | Check for an audio track, a valid local model folder, the correct Python environment and manifest warnings. Detail extraction is visual only. |
 | Text flashes too quickly | Run `detail` over a shorter window with a smaller interval. Report unreadable information as such. |
 | Reader returned metadata only | Try the permitted public player in a compatible browser. Check the selected item and what was actually visible. |
-| Login wall, access denial or unavailable footage | Stop there. Supply an authorized clip, screenshot or timestamped excerpt. Avoid posting cookies, private links or credentials. |
+| Login wall, access denial or unavailable footage | Unskim respects the barrier and works from material already shared. Keep cookies, private links and credentials private. |

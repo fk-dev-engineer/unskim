@@ -81,7 +81,13 @@ def select(evidence, source, start, end):
                 frames.append({"seconds": t, "file": name})
         transcript = evidence / "transcript.json"
         if not source and transcript.exists():
-            rows, kind = json.loads(read(transcript)), "local_transcript"
+            rows = json.loads(read(transcript))
+            kind = "local_transcript"
+            manifest = evidence / "manifest.json"
+            if manifest.exists():
+                descriptor = json.loads(read(manifest))
+                if descriptor.get("schema") == 1 and descriptor.get("text_source") == "aligned_captions":
+                    kind = "aligned_captions"
             if not isinstance(rows, list):
                 raise ValueError("Expected a list of speech segments.")
     if source:
@@ -91,7 +97,8 @@ def select(evidence, source, start, end):
     cues = []
     for row in rows:
         a, b, text = row["start"], row["end"], row["text"]
-        point = b is None and source and source.suffix.lower() == ".txt"
+        point = b is None and (kind == "aligned_captions" or
+                               (source and source.suffix.lower() == ".txt"))
         if (not valid(a) or not isinstance(text, str) or not text.strip()
                 or (not point and (not valid(b) or b <= a))):
             raise ValueError("Invalid speech segment.")

@@ -11,7 +11,7 @@ from pathlib import Path
 
 REQUIRED = (
     "SKILL.md", "VERSION", "LICENSE", "requirements.txt", "requirements-transcription.txt",
-    "agents/openai.yaml", "scripts/watch.py", "scripts/window.py", "scripts/check_install.py",
+    "agents/openai.yaml", "scripts/watch.py", "scripts/acquire.py", "scripts/tiktok-embed.cjs", "scripts/window.py", "scripts/check_install.py",
     "references/retrieval.md", "references/windows.md", "references/reasoning.md",
     "references/teaching.md",
 )

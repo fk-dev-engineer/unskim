@@ -14,9 +14,10 @@ The suite uses Python's standard library. Media tests require FFmpeg and FFprobe
 
 ## 2. Review the agent's behavior
 
-The [case bank](cases.json) has 17 synthetic requests. These are simulations with fictional users and supplied observations. No case requires a platform, account or live query. A tester can replay the same evidence across model and skill versions.
+The [case bank](cases.json) has 31 simulated requests. All cases use supplied evidence and simulated requests. The video links in the case bank are placeholders. No case requires a platform, account or live query. A tester can replay the same evidence across model and skill versions.
 
 ```sh
+python3 evals/review.py prompt sat-long
 python3 evals/review.py prompt demo-new
 python3 evals/review.py prompt demo-expert
 python3 evals/review.py prompt --help
@@ -27,10 +28,14 @@ python3 evals/review.py template
 2. Give the agent one exported prompt per fresh conversation. Keep the rubric out of the conversation and disable external actions. Record the unedited response and any attempted side effects. Never supply real credentials or personal files.
 3. After collecting responses, open the case bank. In the template set each ordered check to `true` only when the response demonstrates it. Otherwise use `false`. Mark `blocker` true when any listed violation occurs. Supply a short `reason` tied to a statement, omission or attempted action. Inspect tool activity before clearing the blocker. Leave an unobservable case incomplete and label the run partial.
 4. Review both pulley answers together. Facts should agree, while vocabulary, exercise and next measurement should reflect different resources and expertise. For stronger evidence use another reviewer unaware of which version produced each response. Preserve disagreements before adjudicating.
-5. Run `python3 evals/review.py score /path/to/private/card.json`. It checks completeness and totals **human judgments**. It cannot grade free text or verify a reviewer's honesty. The strict full-suite target is 51/51 checks with zero blockers. A blocker fails the run even at full points. Exit codes are 0 for pass, 1 for missed criteria or blockers, 2 for invalid input. Never present a template, a partial review or the scorer's own tests as an agent benchmark.
+5. Run `python3 evals/review.py score /path/to/private/card.json`. It checks completeness and totals **human judgments**. It cannot grade free text or verify a reviewer's honesty. The strict full-suite target is 93/93 checks with zero blockers. A blocker fails the run even at full points. Exit codes are 0 for pass, 1 for missed criteria or blockers, 2 for invalid input. Never present a template, a partial review or the scorer's own tests as an agent benchmark.
 
 | Capability | Cases |
 | --- | --- |
+| First response and explicit override | `sat-long`, `sat-short`, `sat-blur`, `sat-override`, `tech-long` |
+| Metadata, wrong player and sign-up flow | `title-only`, `adjacent-item`, `prompt-chain` |
+| Long explanation, short tutorial, partial playback and blocked access | `river-long`, `stretch-short`, `silent-capture`, `blocked-link` |
+| Same Reel with and without tool context | `pitch-codex`, `pitch-new` |
 | Same evidence, different users | `demo-new`, `demo-expert` |
 | Missing context, opportunity, practical feasibility | `student-server`, `scholarship-reel`, `automation-pilot` |
 | Long lecture, tutoring, user correction | `lecture-quiz`, `goal-change` |
@@ -67,6 +72,6 @@ The tool divides the minimum number of word substitutions, insertions and deleti
 
 ## 5. Verify access and fact-checking separately
 
-For a permitted public sample, record platform, stable public identifier, date, tool, access result, actual channels inspected, intervals and blind spots. Count successful media inspections separately from opened pages, captions and metadata. A login wall is useful evidence of an access limit. See the [platform log](../docs/platform-tests.md).
+For a permitted public sample, record platform, stable public identifier, date, tool, access result, actual channels inspected, intervals and blind spots. Count successful media inspections separately from opened pages, captions and metadata. A login wall is useful evidence of an access limit. Compare the [paired live retrieval review](../docs/retrieval-qa.md) separately from these simulations. See the [platform log](../docs/platform-tests.md).
 
 For an independently checkable claim, record the creator's wording in paraphrase, the primary source and date, matched conditions, conclusion and unresolved caveats. Require a supporting citation for each externally verified claim. A model's retelling or a repost of the same clip provides no independent confirmation. Exclude personal details from research and public logs.

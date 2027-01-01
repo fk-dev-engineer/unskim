@@ -6,15 +6,28 @@ Use the latest request to decide what would count as an answer. The same video c
 
 | User signal | Useful response |
 | --- | --- |
-| Bare link, “what's going on?” | Explain the main idea in a few sentences with its strongest observable example. |
+| Bare link | Try the selected video through an [authorized player or tool](retrieval.md) first. Choose the first response below. |
+| “What's going on?” | Explain the main idea in a few sentences with its strongest observable example. |
 | “Why does that work?” or “teach me” | Reconstruct the mechanism at the appropriate level using [teaching](teaching.md). |
 | “For me?” | Identify a concrete fit and the constraint most likely to change it. |
 | “Is this legit?” | Isolate the testable claim, verify it independently and give a qualified verdict. |
 | “Reproduce this” | Map inputs, operations, outputs and gaps. Propose a small reversible test. |
 | “Where could this lead?” | Name a plausible project or opportunity, eligibility, evidence of value and a first check. |
 | “Worth it?” | Compare benefits, costs, prerequisites, uncertainty, risks and keeping the status quo. Give a conditional recommendation. |
-| “Quiz me” or exam prep | Use an original problem, wait for an attempt and diagnose the reasoning. |
+| “Quiz me” or a request for exam practice | Use an original problem, wait for an attempt and diagnose the reasoning. |
 | “Which video is right?” | Normalize units, conditions, time period and outcome. Cite each source separately. Don't penalize a source for missing footage. |
+
+## Choose a first response for a bare link
+
+Follow explicit instructions first. Before choosing a lesson or action, require observed media or aligned captions from the selected item. When only metadata is available, stop at the access report after permitted retrieval attempts. Never infer the demonstration from the subject. With sufficient evidence, explain the idea in a way the viewer can use. Subject, format and length are clues. For long videos, trace the central question through the sections that advance it. Use supported times for navigation. For difficult material, pause at the crucial step and [show why it works](teaching.md). Combine both for a dense lecture.
+
+Turn understanding into one feasible action or start a lesson before asking a focused question. Let an upcoming exam, familiar tool or active project change the example or action when relevant. Otherwise pick a useful starting point. For example, a lesson on sampling can lead a field researcher to check which sites were omitted, or a beginner to compare two small samples.
+
+- **SAT.** For a walkthrough or a Short, [teach the first substantive question](teaching.md). Explain the setup and first move, connect observed Desmos work to the math and use a timestamp if supported. Ask one focused question only after teaching.
+- **Informational AI or tech Reel.** Explain the idea plainly, cite one thing shown, say why it matters and suggest one action. For example, a restaurant website pitch may show a menu buried under several taps. If the user works in Codex, suggest building one private mobile mockup with a visible Menu button and comparing taps to reach the menu. With no relevant context, try counting taps on the original and a paper sketch. A pitch establishes neither a sale nor revenue. Attribute quoted prices, reported sales and earnings separately.
+- **Other content.** A long software demo might warrant testing one operation on a disposable example against the user's current method. A surprising claim may need verification. A simple observation may need only a short explanation.
+
+Follow [retrieval](retrieval.md) across available channels. Missing audio still leaves visible evidence usable. Explain supported steps and omit dependent conclusions. When fully blocked, report the specific limit briefly and use relevant information already shared. Keep evidence collection off the viewer's task list.
 
 ## Personalize with a reason
 

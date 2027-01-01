@@ -62,7 +62,7 @@ These are illustrative replies for a reviewer. Use a fresh chat for each request
 
 - **Lecture.** “Use $unskim. I understand slope but lose the argument at 04:20. Start at the last visible equation, show the missing algebra, then wait for my answer to one practice problem.”
 - **Engineering demo.** “Compare the spoken description with the instrument display between 01:10 and 01:20. Which units are legible? Which values would I need before I could reproduce the result?”
-- **Reel with a viral claim.** “Can you access this Reel? Separate the claim from evidence that would independently verify it. If the clip is unavailable, tell me the smallest excerpt you need.”
+- **Reel with a viral claim.** “Can you access this Reel? Separate the claim from evidence that would independently verify it. If playback fails, explain what you could verify.”
 
 ## Two fictional cases beyond tutoring
 
@@ -76,4 +76,4 @@ These are illustrative replies for a reviewer. Use a fresh chat for each request
 
 **Request** — “I could only save a screenshot. It says applications close Friday. Can I still apply?”
 
-**Illustrative reply** — “The screenshot lacks a calendar date and application cycle. I need the public program name or a link to the organizer's official listing to check the deadline, time zone and eligibility. You can crop out names, account details and personal records.” A real verification should cite the relevant program page and indicate when it was checked.
+**Illustrative reply** — “The screenshot lacks a calendar date and application cycle. Without an identifiable program and current official terms, the deadline, time zone and eligibility remain unverified.” A real verification should cite the relevant program page and indicate when it was checked.

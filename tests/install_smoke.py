@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,8 +47,14 @@ def main():
 
         archive = scratch / "release.zip"
         checksum = scratch / "release.sha256"
-        require_ok(run("git", "archive", "--format=zip", "--prefix=unskim/", "-o", archive,
-                       "HEAD", cwd=ROOT))
+        # Exercise the current working files, including edits since HEAD.
+        sys.path.insert(0, str(ROOT))
+        from scripts.check_install import REQUIRED
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
+            for name in REQUIRED:
+                source = ROOT / name
+                assert source.is_file() and not source.is_symlink(), name
+                bundle.write(source, "unskim/" + name)
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 
         if os.name == "nt":
@@ -68,6 +75,11 @@ def main():
         checker = install / "scripts" / "check_install.py"
         report = json.loads(require_ok(run(sys.executable, "-B", checker)))
         assert report["skill_ready"] and report["version"] == (ROOT / "VERSION").read_text().strip()
+        for name in REQUIRED:
+            assert (install / name).read_bytes() == (ROOT / name).read_bytes(), name
+        plan = require_ok(run(sys.executable, "-B", install / "scripts" / "watch.py",
+                              "plan", "--observed", "metadata", "--available", "player"))
+        assert json.loads(plan)["action"] == "player"
         marker = install / "keep-user-file.txt"
         marker.write_text("preserve", encoding="utf-8")
         result = run(*command, env=env)

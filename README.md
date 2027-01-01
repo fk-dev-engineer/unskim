@@ -5,7 +5,9 @@
 [![Tests](https://github.com/fk-dev-engineer/unskim/actions/workflows/tests.yml/badge.svg)](https://github.com/fk-dev-engineer/unskim/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Unskim is an open-source, context-aware learning skill for video. It helps a compatible AI agent explain technical demos and lectures, check claims, and propose next steps that fit your goals.
+Unskim helps a compatible AI agent explain long or complex videos using material it can inspect. Start with captions, an authorized recording or a link your host can play. Link access varies. A text-only host may see just a title.
+
+**Public links are best effort.** The [live retrieval review](docs/retrieval-qa.md) found useful YouTube transcript excerpts and sampled Instagram visuals in a signed-out browser. The working-tree TikTok adapter provides experimental visual analysis for eligible posts. TikTok frequently required additional access in testing.
 
 Video explanations can hide where their evidence came from. Unskim labels what the host inspected, what the creator claimed, what was independently verified, and what remains uncertain. It works with supplied captions or screenshots and can use optional local tools for timestamped frames and speech.
 
@@ -39,6 +41,12 @@ Both commands download the installer for a fixed release. The installer checks t
 
 Choose **Unskim** in the skills list or type `$unskim`. In Codex CLI, `/skills` lists the installed skills. Restart the host if its list has not refreshed.
 
+**Try a link on its own.** This checkout guides the agent to follow the main thread through a long video, mark useful moments to revisit and work through the step that makes a difficult idea click. It then gives you a concrete way to try the method or starts tutoring you. An SAT clip might lead to reading a Desmos intersection. A short sewing tutorial might lead to checking whether your fabric stretches enough for a pattern.
+
+If audio fails, Unskim can still use readable frames or captions. Titles, thumbnails and descriptions alone support no account of the video. If access is blocked, it reports the limit and uses relevant material you already shared. The published v2.0.1 installers above still use the earlier guidance.
+
+For a specific answer, include your question. It takes priority.
+
 > Use $unskim. I only have the captions. At 00:08 the presenter says “time fell from 12 seconds to 9 seconds, a 50% drop.” Is that right? Explain it simply.
 
 The drop is **25%**. The captions supply the numbers for checking the arithmetic. The original measurements and visuals remain unverified.
@@ -47,18 +55,28 @@ The drop is **25%**. The captions supply the numbers for checking the arithmetic
 
 With Python 3.9+ installed, run `python3 ~/.agents/skills/unskim/scripts/check_install.py` on macOS or Linux, or `py -3 "$HOME/.agents/skills/unskim/scripts/check_install.py"` on Windows. The checker tests skill files and reports optional tools available to that Python environment. FFmpeg and FFprobe enable local frame extraction. A local speech model and optional Python packages enable transcription. [Installation details and host limits](docs/install.md)
 
+### TikTok on macOS (experimental)
+
+With the updated local skill installed, run this from Terminal. It opens ordinary playback, captures timed frames through TikTok's official embed, and starts Codex to explain them.
+
+```sh
+node ~/.agents/skills/unskim/scripts/tiktok-embed.cjs 'PASTE_TIKTOK_VIDEO_URL' --explain
+```
+
+This needs Node, Chrome, Playwright Core, Python and an authenticated Codex CLI. The command stops if TikTok requires sign-in or a birthday check. It is available in this checkout. The published v2.0.1 installer does not contain it. [Adapter setup and limits](references/retrieval.md#tiktok-embed-probe)
+
 ## What each input can support
 
 | Input | Available path | Important boundary |
 | --- | --- | --- |
 | Captions, screenshots or notes | Analyze the supplied material directly | A screenshot alone gives no narration or continuous motion. For long recordings, [filter captions by time](references/windows.md). |
 | Instagram Reel or post, YouTube video or Short, canonical TikTok link | Recognize supported URL formats offline, then try permitted host access | A recognized link does not establish playback. A login wall can end the attempt. [Live checks](docs/platform-tests.md) |
-| Direct video URL | A compatible host may resolve an authorized link to media | The Python utility never fetches arbitrary URLs. |
+| Direct video URL | A compatible host may resolve an authorized link to media | The working-tree acquisition script can fetch a verified, authorized HTTPS media file. |
 | Authorized local video | Host tools or FFmpeg samples, with optional local speech recognition | Sample times are approximate. The agent must open images before making visual claims. |
 
-There is no bundled video downloader, speech model, account integration or persistent learner database. Local extraction writes private files. A hosted agent may transmit what it inspects. Review the [privacy boundaries](SECURITY.md) before using sensitive material.
+The working tree adds bounded direct-file acquisition, authorized API adapters and a private host evidence format. Social pages still require compatible playback or authorized media access. There is no bundled speech model or persistent learner database. See [adapter setup and limits](references/retrieval.md#acquisition-adapters). Local extraction writes private files. A hosted agent may transmit what it inspects. Review the [privacy boundaries](SECURITY.md) before using sensitive material.
 
-Browser checks inspected selected moments from two Instagram items and a YouTube Short, plus an MIT lecture’s opening card. The host exported lecture captions. The checks covered samples and text. Browser audio and continuous visual coverage remain unverified. [Platform results](docs/platform-tests.md)
+The [current sample log](docs/retrieval-qa.md) separates visible moments, transcript evidence, access barriers and untested audio. [Earlier platform checks](docs/platform-tests.md) describe the original release candidate.
 
 **Launch limitations.** Access to individual public links depends on the host and the platform. A validated URL or successful page load alone is not evidence of playback or comprehension. Automatic skill selection, broad live-platform compatibility and independent personalization quality are separate behavioral checks. See the [testing report](docs/testing.md) for verified scope and open gaps.
 
@@ -69,9 +87,10 @@ flowchart LR
     A[Question and source] --> B[Host agent reads SKILL.md]
     B --> C[Existing evidence or native tools]
     B --> D[Optional Python utilities]
-    C --> E[Inspect evidence and gaps]
+    C --> E[Check active item and inspect evidence]
     D --> E
-    E --> F[Check claims and adapt explanation]
+    E -->|No usable evidence| H[Report access limit and stop]
+    E -->|Supported details| F[Check claims and adapt explanation]
     F --> G[Answer with coverage]
 ```
 
