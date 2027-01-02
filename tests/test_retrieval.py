@@ -89,3 +89,39 @@ class Retrieval(unittest.TestCase):
                                "--observed", "secret-string"], capture_output=True, text=True)
         self.assertNotEqual(proc.returncode, 0)
         self.assertNotIn("secret-string", proc.stdout + proc.stderr)
+
+
+class LinkCapabilityTests(unittest.TestCase):
+    URL = "https://www.youtube.com/watch?v=Example_123"
+
+    def test_browser_route_does_not_require_external_video_backend(self):
+        result = watch.link_check(self.URL, ["browser", "file_video"])
+        self.assertEqual(result["next_action"], "player")
+        self.assertIn("transcript", result["candidate_routes"])
+        self.assertFalse(result["retrieval_verified"])
+
+    def test_file_only_tool_does_not_accept_social_links(self):
+        result = watch.link_check(self.URL, ["file_video"])
+        self.assertEqual(result["diagnosis"], "file_tool_only")
+        self.assertEqual(result["next_action"], "stop")
+
+    def test_public_publisher_text_fallback(self):
+        result = watch.link_check(self.URL, ["web_text"])
+        self.assertEqual(result["candidate_routes"], ["official"])
+        self.assertFalse(result["retrieval_verified"])
+
+    def test_native_url_support_is_distinct_from_file_support(self):
+        result = watch.link_check(self.URL, ["url_video", "browser"])
+        self.assertEqual(result["next_action"], "native")
+
+    def test_no_host_is_not_a_platform_denial(self):
+        result = watch.link_check(self.URL)
+        self.assertEqual(result["diagnosis"], "no_compatible_link_tool")
+        self.assertFalse(result["retrieval_verified"])
+
+    def test_cli_reports_candidate_routes(self):
+        import json
+        proc = subprocess.run([sys.executable, "-B", watch.__file__, "link-check",
+                               self.URL, "--host", "browser"], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout)["next_action"], "player")
