@@ -43,7 +43,7 @@ Choose **Unskim** in the skills list or type `$unskim`. In Codex CLI, `/skills` 
 
 **Try a link on its own.** This checkout guides the agent to follow the main thread through a long video, mark useful moments to revisit and work through the step that makes a difficult idea click. It then gives you a concrete way to try the method or starts tutoring you. An SAT clip might lead to reading a Desmos intersection. A short sewing tutorial might lead to checking whether your fabric stretches enough for a pattern.
 
-If audio fails, Unskim can still use readable frames or captions. Titles, thumbnails and descriptions alone support no account of the video. If access is blocked, it reports the limit and uses relevant material you already shared. The published v2.0.1 installers above still use the earlier guidance.
+If audio fails, Unskim can still use readable frames or captions. Titles, thumbnails and descriptions alone support no account of the video. If access is blocked, it reports the limit and uses relevant material you already shared. The published v2.0.1 installers above still use the earlier guidance. Users testing current development can use the [source checkout procedure](docs/install.md#test-the-current-source-checkout) to get the newer acquisition code without waiting for a release. Installing a skill does not grant its host new tools. For a link-only failure, check the actual enabled browser or URL-capable media tools before concluding that retrieval is unavailable.
 
 For a specific answer, include your question. It takes priority.
 

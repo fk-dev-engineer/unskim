@@ -13,7 +13,7 @@ Follow the user's explicit request first. Otherwise, even when working from supp
 
 ## When the user sends only a video link
 
-First follow the [retrieval sequence](references/retrieval.md). Verify the selected item and inspect the media before teaching. A URL, title, thumbnail, description, running clock or file manifest alone cannot support a video explanation. If that is all you have, continue with remaining authorized routes. If exhausted, give a brief access report and stop. Never substitute a lesson inferred from the topic.
+First follow the [retrieval sequence](references/retrieval.md). Discover the actual tools in this session: an interactive browser/computer-use tool, a URL-capable media tool, a file-only video tool, or a web reader. Use a compatible browser or URL-capable tool directly when available; do not require a separate video retrieval integration, API key, FFmpeg, or local artifact for ordinary public playback and captions. A generic search result or file-only connector cannot watch a social link. If uncertain, use the offline `link-check` diagnostic described in the retrieval reference. Verify the selected item and inspect the media before teaching. A URL, title, thumbnail, description, running clock or file manifest alone cannot support a video explanation. If that is all you have, continue with remaining authorized routes. If exhausted, give a brief access report and stop. Never substitute a lesson inferred from the topic.
 
 When evidence supports it, start with a concrete moment or aligned caption and connect it to the explanation. Help the viewer understand the idea and use it. Choose the [response](references/reasoning.md) by what makes the content hard to follow. These moves can work together.
 

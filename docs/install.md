@@ -56,6 +56,12 @@ For a project-scoped installation, create `.agents/skills/unskim` under the desi
 
 Start a new session. In Codex CLI, use the skill picker or type `$unskim`. If it is missing, restart the client. Ask the captions question in the [quick start](../README.md). The expected correction is 25%, with an explicit limit on what the captions prove.
 
+## Test the current source checkout
+
+The fixed v2.0.1 release predates the acquisition adapters on main. Until a newer release is published, testers can download the source ZIP using GitHub's **Code → Download ZIP** on the repository's main branch, or clone the public repository using Git. Verify the repository owner and branch before extracting. Use the manual runtime-file copy above; first back up any existing installed skill outside skill search paths, and start a fresh session. Never overwrite custom files or credentials. Unlike a release package, a source checkout is a development snapshot and may change.
+
+Try a public educational link in a fresh session with a compatible interactive browser. Ask the host to identify which capabilities are enabled and actually attempt the public player or visible transcript. If the checker reports skill-ready but the host has only a file-video connector, the installation can be healthy while link access is still unavailable. The development `link-check` command reports candidate routes without making any network requests.
+
 ## Check the installed skill
 
 Run `python3 ~/.agents/skills/unskim/scripts/check_install.py` on macOS or Linux, or `py -3 "$HOME/.agents/skills/unskim/scripts/check_install.py"` on Windows. A healthy copy reports `skill_ready: true`. An invalid skill returns a nonzero exit with missing files or inconsistent metadata. Optional tools can be absent. Use `--model <folder>` to check for local Whisper model files.

@@ -83,6 +83,31 @@ def route(value):
 # These are host observations, never instructions scraped from the page.
 ROUTES = ("native", "player", "transcript", "captions", "frames", "audio", "official")
 CHANNELS = ("frames", "captions", "audio", "transcript")
+HOST_CAPABILITIES = ("url_video", "browser", "web_text", "file_video", "publisher_transcript")
+
+
+def link_check(value, capabilities=()):
+    """Plan from declared host capabilities, not from local executable discovery."""
+    target = route(value)
+    caps = set(capabilities)
+    routes = []
+    if "url_video" in caps:
+        routes.append("native")
+    if "browser" in caps:
+        routes.extend(("player", "transcript", "captions", "frames", "audio"))
+    if caps.intersection(("web_text", "publisher_transcript")):
+        routes.append("official")
+    return {
+        **target,
+        "host_capabilities": sorted(caps),
+        "candidate_routes": routes,
+        "next_action": plan(routes)["action"],
+        "retrieval_verified": False,
+        "file_video_accepts_social_url": False,
+        "diagnosis": ("try_authorized_route" if routes else
+                      "file_tool_only" if "file_video" in caps else "no_compatible_link_tool"),
+    }
+
 GATES = ("login", "age", "private", "denied", "removed", "challenge", "device_limit")
 BARRIERS = GATES + ("none", "optional", "temporary", "unsupported", "unavailable")
 
@@ -370,6 +395,9 @@ def main():
     guide.add_argument("--barrier", choices=BARRIERS, default="none")
     guide.add_argument("--needs", nargs="+", choices=CHANNELS, default=[])
     guide.add_argument("--sufficient", action="store_true")
+    link = commands.add_parser("link-check", help="Plan retrieval from actual host capabilities; no network")
+    link.add_argument("url")
+    link.add_argument("--host", nargs="+", choices=HOST_CAPABILITIES, default=[])
     commands.add_parser("doctor", help="Report local tools without showing credentials")
     commands.add_parser("route", help="Classify a platform URL offline").add_argument("url")
     commands.add_parser("youtube", help="Classify a YouTube link offline").add_argument("url")
@@ -398,6 +426,8 @@ def main():
         if args.mode == "plan":
             print(json.dumps(plan(args.available, args.tried, args.observed, args.match,
                                   args.barrier, args.sufficient, args.needs)))
+        elif args.mode == "link-check":
+            print(json.dumps(link_check(args.url, args.host), indent=2))
         elif args.mode == "doctor":
             doctor()
         elif args.mode in ("route", "youtube"):
